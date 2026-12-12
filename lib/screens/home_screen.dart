@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/score_calculator.dart';
 import '../core/services.dart';
 import '../data/models/mini_game.dart';
+import '../widgets/account_button.dart';
 import '../widgets/liquid_glass/liquid_glass_button.dart';
 import '../widgets/liquid_glass/liquid_glass_dialog.dart';
 import '../widgets/mini_game_card.dart';
@@ -27,7 +28,13 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: () => setState(() {}));
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        setState(() {});
+        // Trae lo que se haya jugado en otro teléfono.
+        widget.services.cloud?.sync();
+      },
+    );
   }
 
   @override
@@ -98,13 +105,16 @@ class _HomeScreenState extends State<HomeScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton(
-                  tooltip: 'Ajustes',
-                  icon: const Icon(Icons.settings_rounded),
-                  onPressed: _settings,
-                ),
+              Row(
+                children: [
+                  if (services.cloud case final cloud?) AccountButton(cloud),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: 'Ajustes',
+                    icon: const Icon(Icons.settings_rounded),
+                    onPressed: _settings,
+                  ),
+                ],
               ),
               Center(
                 child: Image.asset(
