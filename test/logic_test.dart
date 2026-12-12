@@ -122,4 +122,52 @@ void main() {
         .completeDaily(DateTime(2026, 3, 2));
     expect(PlayerProfile.fromJson(p.toJson()).toJson(), p.toJson());
   });
+
+  GameResult at(DateTime when, {int score = 50}) => GameResult(
+    type: MiniGameType.math,
+    score: score,
+    correct: 2,
+    mistakes: 0,
+    duration: const Duration(seconds: 40),
+    playedAt: when,
+    levelReached: 1,
+  );
+
+  test('unir progreso: suma lo nuevo y no cuenta dos veces', () {
+    final base = const PlayerProfile().addResult(at(DateTime(2026, 3, 1)));
+    final phone = base.addResult(at(DateTime(2026, 3, 2)));
+    final cloud = base.addResult(at(DateTime(2026, 3, 3)));
+    final merged = phone.merge(cloud);
+    expect(merged.totalScore, 3 * 55);
+    expect(merged.history, hasLength(3));
+    expect(merged.merge(cloud).toJson(), merged.toJson());
+    expect(merged.merge(merged).toJson(), merged.toJson());
+  });
+
+  test('unir progreso: con el historial recortado no se vuelve a sumar', () {
+    var old = const PlayerProfile();
+    for (var i = 0; i < 10; i++) {
+      old = old.addResult(at(DateTime(2026, 1, 1, i)));
+    }
+    var cloud = old;
+    for (var i = 0; i < PlayerProfile.maxHistory; i++) {
+      cloud = cloud.addResult(at(DateTime(2026, 2, 1, 0, i)));
+    }
+    expect(old.merge(cloud).totalScore, cloud.totalScore);
+  });
+
+  test('unir progreso: las rachas que se tocan se juntan', () {
+    var cloud = const PlayerProfile();
+    for (var day = 1; day <= 5; day++) {
+      cloud = cloud.completeDaily(DateTime(2026, 3, day));
+    }
+    final next = const PlayerProfile().completeDaily(DateTime(2026, 3, 6));
+    expect(next.merge(cloud).streakDays, 6);
+    expect(cloud.merge(next).streakDays, 6);
+    final later = const PlayerProfile().completeDaily(DateTime(2026, 3, 9));
+    expect(
+      (later.merge(cloud).streakDays, later.merge(cloud).bestStreak),
+      (1, 5),
+    );
+  });
 }
