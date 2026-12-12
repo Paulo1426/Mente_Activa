@@ -13,6 +13,7 @@ import '../logic/attention_engine.dart';
 import '../logic/game_engine.dart';
 import '../logic/math_engine.dart';
 import '../logic/memory_engine.dart';
+import '../widgets/account_button.dart';
 import '../widgets/liquid_glass/liquid_glass_appbar.dart';
 import '../widgets/liquid_glass/liquid_glass_button.dart';
 import '../widgets/liquid_glass/liquid_glass_card.dart';
@@ -20,19 +21,28 @@ import '../widgets/liquid_glass/liquid_glass_dialog.dart';
 import '../widgets/pantalla.dart';
 import 'results_screen.dart';
 
-/// Juega [games] uno tras otro. Con [day] es el entrenamiento diario; sin él,
-/// una práctica suelta.
+/// El intento en una sala: la semilla común, cómo gastarlo y dónde anotarlo.
+typedef RoomAttempt = ({
+  int seed,
+  Future<bool> Function() start,
+  void Function(int score) submit,
+});
+
+/// Juega [games] uno tras otro. Con [day] es el entrenamiento diario, con
+/// [room] el intento de una sala y sin ninguno una práctica suelta.
 class DailyTrainingScreen extends StatefulWidget {
   const DailyTrainingScreen({
     super.key,
     required this.services,
     required this.games,
     this.day,
+    this.room,
   });
 
   final AppServices services;
   final List<MiniGameType> games;
   final DateTime? day;
+  final RoomAttempt? room;
 
   @override
   State<DailyTrainingScreen> createState() => _DailyTrainingScreenState();
@@ -47,6 +57,7 @@ class _DailyTrainingScreenState extends State<DailyTrainingScreen> {
   GameEngine? _engine;
   bool _hidden = false;
   bool _confirming = false;
+  bool _starting = false;
 
   @override
   void initState() {
@@ -73,16 +84,32 @@ class _DailyTrainingScreenState extends State<DailyTrainingScreen> {
     _paused.value ? _clock.stop() : _clock.start();
   }
 
-  void _start() {
+  Future<void> _start() async {
+    final room = widget.room;
+    if (room != null) {
+      if (_starting) return;
+      _starting = true;
+      final ok = await room.start();
+      _starting = false;
+      if (!mounted) return;
+      if (!ok) {
+        return showMessage(
+          context,
+          'No se pudo empezar. Revisa tu conexión o si ya jugaste.',
+        );
+      }
+    }
     final type = widget.games[_results.length];
     final day = widget.day;
-    final random = Random(day == null ? null : dailySeed(day) + type.index);
+    final random = Random(
+      room?.seed ?? (day == null ? null : dailySeed(day) + type.index),
+    );
     setState(() {
       _engine = switch (type) {
         MiniGameType.math => MathEngine(random),
         MiniGameType.memory => MemoryEngine(random),
         MiniGameType.attention => AttentionEngine(random),
-      };
+      }..canRevive = room == null;
     });
     _clock
       ..reset()
@@ -94,6 +121,15 @@ class _DailyTrainingScreenState extends State<DailyTrainingScreen> {
     final result = _engine!.result(_clock.elapsed);
     stats.save(stats.value.addResult(result));
     _results.add(result);
+    if (widget.room case final room?) {
+      room.submit(calculateBrainScore(result));
+      // Vuelve a la sala, que muestra la clasificación.
+      final route = ModalRoute.of(context)!;
+      Navigator.of(context)
+        ..popUntil((r) => r == route)
+        ..pop();
+      return;
+    }
     if (_results.length < widget.games.length) {
       setState(() => _engine = null);
       return;
@@ -126,7 +162,11 @@ class _DailyTrainingScreenState extends State<DailyTrainingScreen> {
       context: context,
       builder: (context) => LiquidGlassDialog(
         title: const Text('¿Salir?'),
-        content: const Text('Perderás la partida en curso.'),
+        content: Text(
+          widget.room == null
+              ? 'Perderás la partida en curso.'
+              : 'Perderás tu intento en esta sala.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -162,6 +202,14 @@ class _DailyTrainingScreenState extends State<DailyTrainingScreen> {
               ),
               const SizedBox(height: 12),
               Text(type.howTo, textAlign: TextAlign.center),
+              if (widget.room != null)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Text(
+                    'Tienes un solo intento: si sales, lo pierdes.',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               const SizedBox(height: 24),
               LiquidGlassButton(
                 grande: true,

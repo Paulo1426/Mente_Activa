@@ -5,6 +5,7 @@ import 'package:mente_activa/core/score_calculator.dart';
 import 'package:mente_activa/data/models/game_result.dart';
 import 'package:mente_activa/data/models/mini_game.dart';
 import 'package:mente_activa/data/models/player_profile.dart';
+import 'package:mente_activa/data/repositories/rooms_repository.dart';
 import 'package:mente_activa/logic/attention_engine.dart';
 import 'package:mente_activa/logic/math_engine.dart';
 import 'package:mente_activa/logic/memory_engine.dart';
@@ -169,5 +170,13 @@ void main() {
       (later.merge(cloud).streakDays, later.merge(cloud).bestStreak),
       (1, 5),
     );
+  });
+
+  test('códigos de sala: largo fijo y sin letras confusas', () {
+    final random = Random(6);
+    for (var i = 0; i < 500; i++) {
+      final code = RoomsRepository.newCode(random);
+      expect(code, matches(RegExp(r'^[A-HJKMNP-Z2-9]{6}$')));
+    }
   });
 }

@@ -10,6 +10,7 @@ import '../widgets/mini_game_card.dart';
 import '../widgets/pantalla.dart';
 import '../widgets/score_badge.dart';
 import 'daily_training_screen.dart';
+import 'rooms_screen.dart';
 import 'stats_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -46,6 +47,12 @@ class _HomeScreenState extends State<HomeScreen> {
   void _open(Widget screen) => Navigator.of(
     context,
   ).push(MaterialPageRoute<void>(builder: (_) => screen));
+
+  Future<void> _rooms() async {
+    final cloud = widget.services.cloud!;
+    if (cloud.user == null && !await signInWithFeedback(context, cloud)) return;
+    if (mounted) _open(RoomsScreen(services: widget.services));
+  }
 
   void _settings() {
     final settings = widget.services.settings;
@@ -179,6 +186,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     textAlign: TextAlign.center,
                   ),
                 ),
+              if (services.cloud != null) ...[
+                const SizedBox(height: 12),
+                LiquidGlassButton(
+                  variant: LiquidGlassButtonVariant.secondary,
+                  icon: Icons.groups_rounded,
+                  label: 'Competir en salas',
+                  onPressed: _rooms,
+                ),
+              ],
               const SizedBox(height: 20),
               Text('Juegos de hoy', style: text.titleMedium),
               const SizedBox(height: 8),

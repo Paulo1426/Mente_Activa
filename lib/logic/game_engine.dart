@@ -13,6 +13,8 @@ abstract class GameEngine {
   int lives = 3;
   int _score = 0;
   bool _reviveOffered = false;
+  // En las salas no se revive: todos juegan con las mismas vidas.
+  bool canRevive = true;
 
   MiniGameType get type;
   int get level;
@@ -26,7 +28,7 @@ abstract class GameEngine {
 
   /// True una sola vez por partida: sin vidas y con juego por delante.
   bool takeReviveOffer() {
-    if (_reviveOffered || lives > 0 || isCompleted) return false;
+    if (!canRevive || _reviveOffered || lives > 0 || isCompleted) return false;
     return _reviveOffered = true;
   }
 
