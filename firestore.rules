@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Progreso: solo su dueño.
+    match /users/{uid} {
+      allow read, write: if isSelf(uid);
+    }
+
+    match /rooms/{code} {
+      // Se entra sabiendo el código: las salas no se pueden listar.
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['game', 'seed', 'host', 'createdAt'])
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.game in ['math', 'memory', 'attention']
+        && request.resource.data.seed is int;
+
+      match /players/{uid} {
+        allow read: if signedIn();
+        allow create: if isSelf(uid)
+          && exists(/databases/$(database)/documents/rooms/$(code))
+          && request.resource.data.keys().hasOnly(['name', 'started', 'score'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() <= 30
+          && request.resource.data.started == false
+          && request.resource.data.score == null;
+        // Un solo intento: primero se marca como empezado y después se anota la
+        // puntuación, una vez cada cosa.
+        allow update: if isSelf(uid)
+          && resource.data.score == null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['started', 'score'])
+          && request.resource.data.started == true
+          && (resource.data.started == false
+            ? request.resource.data.score == null
+            : request.resource.data.score is int
+              && request.resource.data.score >= 0
+              && request.resource.data.score <= 100000);
+        // Para borrar la cuenta.
+        allow delete: if isSelf(uid);
+      }
+    }
+  }
+}
