@@ -96,6 +96,19 @@ La cuenta, las reglas y las salas se prueban contra los emuladores de Firebase, 
 firebase emulators:exec --project mente-activa-19652 --only auth,firestore "flutter test integration_test -d emulator-5554"
 ```
 
+### Firma
+
+La versión de lanzamiento se firma con la clave indicada en `android/key.properties` (no se publica):
+
+```properties
+storeFile=ruta/a/la/clave.jks
+storePassword=…
+keyAlias=subida
+keyPassword=…
+```
+
+Sin ese archivo se firma con la de depuración, que Play Store no acepta. El SHA-1 de la clave tiene que estar registrado en Firebase para que funcione el inicio con Google.
+
 ### Generar el APK
 
 ```sh
@@ -103,6 +116,12 @@ flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build
 ```
 
 Sale un APK por arquitectura en `build/app/outputs/flutter-apk/`. El que se publica como `mente_activa.apk` es el `arm64-v8a`.
+
+Para Play Store se genera un AAB:
+
+```sh
+flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
+```
 
 **Guarda `build/symbols` de cada versión publicada** fuera de `build/` (por ejemplo en `symbols/<versión>/`, que Git ignora): sin ellos no se pueden leer los errores de la app ofuscada.
 
@@ -120,5 +139,5 @@ flutter symbolize -i error.txt -d symbols/1.0.0+1/app.android-arm64.symbols
 ### Antes de publicar en Play Store
 
 - Cambiar los ID de prueba de AdMob en `lib/core/ads.dart` y en `AndroidManifest.xml`.
-- Firmar con una clave propia (hoy se firma con la de depuración) y registrar su SHA-1 en Firebase.
+- Registrar en Firebase el SHA-1 de la clave de firma de Google Play (aparece en Play Console tras subir el primer AAB).
 - Añadir política de privacidad y el formulario de consentimiento de anuncios.
