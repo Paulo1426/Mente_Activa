@@ -128,7 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 Center(
                   child: Image.asset(
-                    'assets/images/logo.png',
+                    'assets/images/logo.webp',
                     width: 112,
                     semanticLabel: 'Logo de Mente Activa',
                   ),
