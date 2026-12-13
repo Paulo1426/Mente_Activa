@@ -47,7 +47,7 @@ Mente Activa todavía no está publicado en las tiendas oficiales. Mientras tant
 | 🟪 Secuencia Luminosa | Memoria | Repetir una secuencia de casillas cada vez más larga. |
 | 👁️ Encuentra el Diferente | Atención | Encontrar la figura distinta en una cuadrícula que crece. |
 
-Cada juego sube de nivel a medida que aciertas y tienes tres vidas. Si las pierdes, puedes ver un anuncio para seguir con una más.
+Los tres suben de nivel a medida que aciertas. En cálculo y memoria tienes tres vidas y, si las pierdes, puedes ver un anuncio para seguir con una más; en atención no hay vidas, pero cada fallo resta puntos.
 
 ## 🔥 Entrenamiento diario
 
@@ -72,7 +72,7 @@ Se guardan tu nombre, tu correo y tu progreso. En las salas los demás solo ven 
 
 ## 🛠️ Para desarrollar
 
-Hecho con Flutter. El estilo es Liquid Glass (ver `liquid-glass.md`).
+Hecho con Flutter, con estilo Liquid Glass.
 
 ### Firebase
 
