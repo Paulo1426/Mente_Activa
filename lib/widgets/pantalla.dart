@@ -11,10 +11,16 @@ abstract final class Marca {
 
 /// Pantalla con el fondo líquido detrás de un Scaffold transparente.
 class Pantalla extends StatelessWidget {
-  const Pantalla({super.key, required this.child, this.appBar});
+  const Pantalla({
+    super.key,
+    required this.child,
+    this.appBar,
+    this.resizeToAvoidBottomInset,
+  });
 
   final Widget child;
   final PreferredSizeWidget? appBar;
+  final bool? resizeToAvoidBottomInset;
 
   @override
   Widget build(BuildContext context) => BackdropGroup(
@@ -24,7 +30,13 @@ class Pantalla extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: appBar,
-        body: SafeArea(child: child),
+        resizeToAvoidBottomInset: resizeToAvoidBottomInset,
+        // En pantallas anchas el contenido no se estira.
+        body: SafeArea(
+          child: Center(
+            child: SizedBox(width: 520, height: double.infinity, child: child),
+          ),
+        ),
       ),
     ),
   );

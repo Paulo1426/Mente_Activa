@@ -4,6 +4,7 @@ import '../core/services.dart';
 import '../data/models/mini_game.dart';
 import '../data/repositories/rooms_repository.dart';
 import '../widgets/account_button.dart';
+import '../widgets/ajuste.dart';
 import '../widgets/liquid_glass/liquid_glass_appbar.dart';
 import '../widgets/liquid_glass/liquid_glass_button.dart';
 import '../widgets/liquid_glass/liquid_glass_card.dart';
@@ -72,81 +73,85 @@ class _RoomsScreenState extends State<RoomsScreen> {
     final text = Theme.of(context).textTheme;
     return Pantalla(
       appBar: const LiquidGlassAppBar(title: Text('Salas')),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-        children: [
-          if (_busy) const LinearProgressIndicator(),
-          LiquidGlassCard(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Crear una sala', style: text.titleMedium),
-                const SizedBox(height: 4),
-                const Text('Elige el juego en el que van a competir.'),
-                for (final game in MiniGameType.values) ...[
+      resizeToAvoidBottomInset: false,
+      child: Ajustado(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_busy) const LinearProgressIndicator(),
+            LiquidGlassCard(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Entrar con un código', style: text.titleMedium),
                   const SizedBox(height: 12),
-                  LiquidGlassButton(
-                    icon: game.icon,
-                    label: game.title,
-                    color: game.color,
-                    onPressed: () => _open(() => _rooms.create(game)),
+                  TextField(
+                    controller: _code,
+                    maxLength: RoomsRepository.codeLength,
+                    textCapitalization: TextCapitalization.characters,
+                    autocorrect: false,
+                    decoration: const InputDecoration(labelText: 'Código'),
+                    onSubmitted: _join,
+                  ),
+                  FilledButton(
+                    onPressed: () => _join(_code.text),
+                    child: const Text('Entrar'),
                   ),
                 ],
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          LiquidGlassCard(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Entrar con un código', style: text.titleMedium),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _code,
-                  maxLength: RoomsRepository.codeLength,
-                  textCapitalization: TextCapitalization.characters,
-                  autocorrect: false,
-                  decoration: const InputDecoration(labelText: 'Código'),
-                  onSubmitted: _join,
-                ),
-                FilledButton(
-                  onPressed: () => _join(_code.text),
-                  child: const Text('Entrar'),
-                ),
-              ],
-            ),
-          ),
-          StreamBuilder(
-            stream: _mine,
-            builder: (context, snapshot) {
-              final codes = snapshot.data ?? const <String>[];
-              if (codes.isEmpty) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Tus salas', style: text.titleMedium),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final code in codes.take(8))
-                          ActionChip(
-                            label: Text(code),
-                            onPressed: () => _join(code),
-                          ),
-                      ],
+            const SizedBox(height: 12),
+            LiquidGlassCard(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Crear una sala', style: text.titleMedium),
+                  const SizedBox(height: 4),
+                  const Text('Elige el juego en el que van a competir.'),
+                  for (final game in MiniGameType.values) ...[
+                    const SizedBox(height: 12),
+                    LiquidGlassButton(
+                      icon: game.icon,
+                      label: game.title,
+                      color: game.color,
+                      onPressed: () => _open(() => _rooms.create(game)),
                     ),
                   ],
-                ),
-              );
-            },
-          ),
-        ],
+                ],
+              ),
+            ),
+            StreamBuilder(
+              stream: _mine,
+              builder: (context, snapshot) {
+                final codes = snapshot.data ?? const <String>[];
+                if (codes.isEmpty) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(top: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Tus salas', style: text.titleMedium),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          for (final code in codes.take(8))
+                            ActionChip(
+                              label: Text(code),
+                              onPressed: () => _join(code),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

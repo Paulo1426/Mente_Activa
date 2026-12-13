@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/services.dart';
 import '../data/models/mini_game.dart';
+import '../widgets/ajuste.dart';
 import '../widgets/liquid_glass/liquid_glass_appbar.dart';
 import '../widgets/liquid_glass/liquid_glass_card.dart';
 import '../widgets/pantalla.dart';
@@ -58,36 +59,39 @@ class StatsScreen extends StatelessWidget {
 
     return Pantalla(
       appBar: const LiquidGlassAppBar(title: Text('Estadísticas')),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-        children: [
-          LiquidGlassCard(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Mejor puntuación por juego', style: text.titleMedium),
-                const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [for (final t in MiniGameType.values) bar(t)],
-                ),
-              ],
+      child: Ajustado(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            LiquidGlassCard(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Mejor puntuación por juego', style: text.titleMedium),
+                  const SizedBox(height: 16),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [for (final t in MiniGameType.values) bar(t)],
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 12),
-          LiquidGlassCard(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                row('Racha actual', '${profile.streakOn(DateTime.now())}'),
-                row('Mejor racha', '${profile.bestStreak}'),
-                row('Puntuación total', '${profile.totalScore}'),
-                row('Monedas', '${profile.coins}'),
-              ],
+            const SizedBox(height: 12),
+            LiquidGlassCard(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  row('Racha actual', '${profile.streakOn(DateTime.now())}'),
+                  row('Mejor racha', '${profile.bestStreak}'),
+                  row('Puntuación total', '${profile.totalScore}'),
+                  row('Monedas', '${profile.coins}'),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

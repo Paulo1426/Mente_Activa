@@ -14,6 +14,7 @@ import '../logic/game_engine.dart';
 import '../logic/math_engine.dart';
 import '../logic/memory_engine.dart';
 import '../widgets/account_button.dart';
+import '../widgets/ajuste.dart';
 import '../widgets/liquid_glass/liquid_glass_appbar.dart';
 import '../widgets/liquid_glass/liquid_glass_button.dart';
 import '../widgets/liquid_glass/liquid_glass_card.dart';
@@ -186,39 +187,38 @@ class _DailyTrainingScreenState extends State<DailyTrainingScreen> {
 
   Widget _intro(MiniGameType type) {
     final text = Theme.of(context).textTheme;
-    return Center(
-      child: SingleChildScrollView(
-        child: LiquidGlassCard(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(type.icon, size: 64, color: type.color),
-              const SizedBox(height: 12),
-              Text(
-                type.title,
-                textAlign: TextAlign.center,
-                style: text.headlineSmall,
-              ),
-              const SizedBox(height: 12),
-              Text(type.howTo, textAlign: TextAlign.center),
-              if (widget.room != null)
-                const Padding(
-                  padding: EdgeInsets.only(top: 12),
-                  child: Text(
-                    'Tienes un solo intento: si sales, lo pierdes.',
-                    textAlign: TextAlign.center,
-                  ),
+    return Ajustado(
+      alignment: Alignment.center,
+      child: LiquidGlassCard(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(type.icon, size: 64, color: type.color),
+            const SizedBox(height: 12),
+            Text(
+              type.title,
+              textAlign: TextAlign.center,
+              style: text.headlineSmall,
+            ),
+            const SizedBox(height: 12),
+            Text(type.howTo, textAlign: TextAlign.center),
+            if (widget.room != null)
+              const Padding(
+                padding: EdgeInsets.only(top: 12),
+                child: Text(
+                  'Tienes un solo intento: si sales, lo pierdes.',
+                  textAlign: TextAlign.center,
                 ),
-              const SizedBox(height: 24),
-              LiquidGlassButton(
-                grande: true,
-                label: 'Empezar',
-                icon: Icons.play_arrow_rounded,
-                onPressed: _start,
               ),
-            ],
-          ),
+            const SizedBox(height: 24),
+            LiquidGlassButton(
+              grande: true,
+              label: 'Empezar',
+              icon: Icons.play_arrow_rounded,
+              onPressed: _start,
+            ),
+          ],
         ),
       ),
     );

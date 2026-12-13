@@ -10,6 +10,7 @@ import 'core/services.dart';
 import 'data/repositories/cloud_repository.dart';
 import 'screens/home_screen.dart';
 import 'theme/liquid_glass_theme.dart';
+import 'widgets/ajuste.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,6 +44,7 @@ class MenteActivaApp extends StatelessWidget {
       theme: buildLiquidGlassTheme(),
       darkTheme: buildLiquidGlassTheme(oscuro: true),
       themeMode: services.settings.themeMode,
+      builder: (context, child) => Lienzo(child: child!),
       home: HomeScreen(services: services),
     ),
   );
